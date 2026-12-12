@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <meta content="#ffffff" name="theme-color" />
+  <meta content="#da532c" name="msapplication-TileColor" />
+
+  
+  
+  
+  
+  
+  <meta name="description" content="A while ago, I needed a garbage collector for a DOM-related project. Using v8 was a no-brainer, since it comes with a built-in GC called cppgc. However, as deve…" />
+  <meta property="og:site_name" content="Wu Yuwei" />
+  <meta property="og:title" content="Elise: A Concurrent Garbage Collector for the DOM" />
+  <meta property="og:description" content="A while ago, I needed a garbage collector for a DOM-related project. Using v8 was a no-brainer, since it comes with a built-in GC called cppgc. However, as deve…" />
+  <meta property="og:type" content="article" />
+  
+  <meta property="og:url" content="https://wusyong.github.io/posts/elise/" />
+  <link rel="canonical" href="https://wusyong.github.io/posts/elise/" />
+  
+  <meta name="twitter:card" content="summary" />
+  
+  <link rel="alternate" type="application/atom+xml" title="Wu Yuwei" href="https://wusyong.github.io/atom.xml" />
+  
+
+  
+  
+  
+  
+  
+
+  
+
+  
+
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css" integrity="sha256-AbA177XfpSnFEvgpYu1jMygiLabzPCJCRIBtR5jGc0k=" crossorigin="anonymous">
+  <link href="https://wusyong.github.io/deep-thought.css" rel="stylesheet" />
+  <link href="https://wusyong.github.io/giallo.css" rel="stylesheet" />
+  
+  
+
+  <title>
+    
+Wu Yuwei | Elise: A Concurrent Garbage Collector for the DOM
+
+  </title>
+
+  
+  
+  
+
+  
+</head>
+
+<body class="has-background-white">
+  <nav aria-label="section navigation" class="navbar is-light" role="navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item is-size-5 has-text-weight-bold" href="https://wusyong.github.io">Wu Yuwei</a>
+        <a aria-expanded="false" aria-label="menu" class="navbar-burger burger" data-target="navMenu" role="button">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="navbar-menu" id="navMenu">
+        <div class="navbar-end has-text-centered">
+          
+          
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/">
+            Home
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/posts">
+            Posts
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/tags">
+            Tags
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/categories">
+            Categories
+          </a>
+          
+          
+          
+          <a class="navbar-item" id="nav-search" title="Search" data-target="#search-modal">
+            <span class="icon">
+              <i class="fas fa-search"></i>
+            </span>
+          </a>
+          <a class="navbar-item" id="dark-mode" title="Switch to dark theme">
+            <span class="icon">
+              <i class="fas fa-adjust"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  
+
+  
+<section class="section">
+  <div class="container">
+    <div class="columns">
+      <div class="column is-8 is-offset-2">
+        <article class="box">
+          <h1 class="title">
+            Elise: A Concurrent Garbage Collector for the DOM
+          </h1>
+          <p class="subtitle"></p>
+          <div class="columns is-multiline is-gapless">
+            <div class="column is-8">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="fas fa-user"></i>
+  </span>
+  <span>Wu Yuwei published on</span>
+  <span class="icon">
+    <i class="far fa-calendar-alt"></i>
+  </span>
+  <span><time datetime="2026-11-14T12:00:00+08:00">November 14, 2026</time></span>
+</span>
+
+            </div>
+            <div class="column is-4 has-text-right-desktop">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="far fa-clock"></i>
+  </span>
+  
+  
+  <span>6 min,</span>
+  
+  <span class="icon">
+    <i class="fas fa-pencil-alt"></i>
+  </span>
+  <span>1214 words</span>
+</span>
+
+            </div>
+            <div class="column">
+              
+              
+<p>
+  Categories:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/categories/research/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-cube"></i>
+      </span>
+      <span>Research</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+            <div class="column has-text-right-desktop">
+              
+              
+<p>
+  Tags:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/tags/rust/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>Rust</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/tags/gc/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>GC</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/tags/browser/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>Browser</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+          </div>
+          <div class="content mt-2">
+            <p>A while ago, I needed a garbage collector for a DOM-related project.
+Using v8 was a no-brainer, since it comes with a built-in GC called cppgc.
+However, as development went on, I noticed it was rather slow in some scenarios.
+Sometimes it was so slow that I couldn't ignore it.
+At first, I tried tuning its configuration and removing as many unnecessary wrappers as I could, but the improvement was very limited.
+So I started looking into the structure of cppgc.
+It turns out v8 has more than one GC.
+cppgc is the one for DOM objects, while the JavaScript side has its own GC.
+The two are integrated into a unified heap so they can work with each other, which means cppgc has to make some compromises.
+For example, generational collection is disabled, and huge chunks of sweeping happen on the main thread.
+But one of the main blockers for me is conservative stack scanning.
+The project I'm working on also needs to work with <a rel="external" href="https://wasmtime.dev/">Wasmtime</a>.
+Given its philosophy and design decisions, I think a precise GC is a must.
+So eventually, I decided to build a new GC from the ground up.
+Introducing <a rel="external" href="https://github.com/wusyong/elise">Elise</a>: a concurrent garbage collector for the DOM.</p>
+<h2 id="precise-garbage-collection">Precise Garbage Collection</h2>
+<p>The main design decision behind Elise is, of course, that it's a precise GC.
+The mutator runs in operations (<code>Heap::mutate</code>), and no GC happens inside one.
+So a <code>Gc&lt;'gc, T&gt;</code> is a raw pointer branded with the operation's lifetime, nothing scans the stack, and roots are explicit (<code>Persistent&lt;T&gt;</code>).
+Pointers are also compressed: each heap reserves a 4 GiB cage, and an edge (<code>Member&lt;T&gt;</code>) is a 32-bit offset into it.
+Finalizers can't touch the heap. Native data lives in <code>External&lt;T&gt;</code> (dropped on a sweeper thread) or <code>LocalExternal&lt;T&gt;</code> (dropped on the heap's thread).
+Since finalizers can't reach other GC objects, it won't read an object that has already been collected.
+Here's an example of what it looks like:</p>
+<pre class="giallo" style="color: #ABB2BF; background-color: #282C34;" ><code data-lang="rust"><span class="giallo-l"><span style="color: #C678DD;">use</span><span style="color: #E5C07B;"> std</span><span>::</span><span style="color: #E5C07B;">cell</span><span>::</span><span style="color: #E5C07B;">Cell</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">use</span><span style="color: #E5C07B;"> elise</span><span>::{</span><span style="color: #E5C07B;">GcObject</span><span>,</span><span style="color: #E5C07B;"> Heap</span><span>,</span><span style="color: #E5C07B;"> HeapOptions</span><span>,</span><span style="color: #E5C07B;"> Member</span><span>,</span><span style="color: #E5C07B;"> Persistent</span><span>};</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>#[derive(</span><span style="color: #E5C07B;">GcObject</span><span>)]</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">struct</span><span style="color: #E5C07B;"> Node</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #E06C75;">    parent</span><span>:</span><span style="color: #E5C07B;"> Member</span><span>&lt;</span><span style="color: #E5C07B;">Node</span><span>&gt;,</span></span>
+<span class="giallo-l"><span style="color: #E06C75;">    id</span><span>:</span><span style="color: #E5C07B;"> Cell</span><span>&lt;</span><span style="color: #E5C07B;">u32</span><span>&gt;,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #C678DD;">let mut</span><span style="color: #E06C75;"> heap</span><span style="color: #56B6C2;"> =</span><span style="color: #E5C07B;"> Heap</span><span>::</span><span style="color: #61AFEF;">new</span><span>(</span><span style="color: #E5C07B;">HeapOptions</span><span>::</span><span style="color: #61AFEF;">default</span><span>());</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">// ── Operation 1 ─────────────────────────</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">let</span><span style="color: #E06C75;"> root</span><span style="color: #56B6C2;"> =</span><span style="color: #E06C75;"> heap</span><span>.</span><span style="color: #61AFEF;">mutate</span><span>(</span><span style="color: #56B6C2;">|</span><span style="color: #E06C75;">cx</span><span style="color: #56B6C2;">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">    let</span><span style="color: #E06C75;"> parent</span><span style="color: #56B6C2;"> =</span><span style="color: #E06C75;"> cx</span><span>.</span><span style="color: #61AFEF;">alloc</span><span>(</span><span style="color: #E5C07B;">NodeInit</span><span> {</span><span style="color: #E06C75;"> parent</span><span>:</span><span style="color: #E5C07B;"> None</span><span>,</span><span style="color: #E06C75;"> id</span><span>:</span><span style="color: #E5C07B;"> Cell</span><span>::</span><span style="color: #61AFEF;">new</span><span>(</span><span style="color: #D19A66;">1</span><span>) });</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">    let</span><span style="color: #E06C75;"> child</span><span style="color: #56B6C2;">  =</span><span style="color: #E06C75;"> cx</span><span>.</span><span style="color: #61AFEF;">alloc</span><span>(</span><span style="color: #E5C07B;">NodeInit</span><span> {</span><span style="color: #E06C75;"> parent</span><span>:</span><span style="color: #E5C07B;"> Some</span><span>(</span><span style="color: #E06C75;">parent</span><span>),</span><span style="color: #E06C75;"> id</span><span>:</span><span style="color: #E5C07B;"> Cell</span><span>::</span><span style="color: #61AFEF;">new</span><span>(</span><span style="color: #D19A66;">2</span><span>) });</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">    // `parent` and `child` are raw pointers: used directly here, and no GC</span></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">    // runs while the operation does.</span></span>
+<span class="giallo-l"><span style="color: #61AFEF;">    assert_eq!</span><span>(</span><span style="color: #E06C75;">child</span><span>.parent.</span><span style="color: #61AFEF;">get</span><span>(</span><span style="color: #E06C75;">cx</span><span>).</span><span style="color: #61AFEF;">unwrap</span><span>().id.</span><span style="color: #61AFEF;">get</span><span>(),</span><span style="color: #D19A66;"> 1</span><span>);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">    // To leave the operation, an object is registered as a root.</span></span>
+<span class="giallo-l"><span style="color: #E5C07B;">    Persistent</span><span>::</span><span style="color: #61AFEF;">new</span><span>(</span><span style="color: #E06C75;">cx</span><span>,</span><span style="color: #E06C75;"> child</span><span>)</span></span>
+<span class="giallo-l"><span>});</span></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">// ── Safepoint: the operation is over, a GC may run here ──</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">// ── Operation 2 ─────────────────────────</span></span>
+<span class="giallo-l"><span style="color: #E06C75;">heap</span><span>.</span><span style="color: #61AFEF;">mutate</span><span>(</span><span style="color: #56B6C2;">|</span><span style="color: #E06C75;">cx</span><span style="color: #56B6C2;">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">    let</span><span style="color: #E06C75;"> child</span><span style="color: #56B6C2;"> =</span><span style="color: #E06C75;"> root</span><span>.</span><span style="color: #61AFEF;">get</span><span>(</span><span style="color: #E06C75;">cx</span><span>);</span><span style="color: #7F848E;font-style: italic;">            // read back from the root</span></span>
+<span class="giallo-l"><span style="color: #C678DD;">    let</span><span style="color: #E06C75;"> parent</span><span style="color: #56B6C2;"> =</span><span style="color: #E06C75;"> child</span><span>.parent.</span><span style="color: #61AFEF;">get</span><span>(</span><span style="color: #E06C75;">cx</span><span>).</span><span style="color: #61AFEF;">unwrap</span><span>();</span></span>
+<span class="giallo-l"><span style="color: #61AFEF;">    assert_eq!</span><span>(</span><span style="color: #E06C75;">parent</span><span>.id.</span><span style="color: #61AFEF;">get</span><span>(),</span><span style="color: #D19A66;"> 1</span><span>);</span><span style="color: #7F848E;font-style: italic;">      // `parent` lives: `child` points to it</span></span>
+<span class="giallo-l"><span>});</span></span></code></pre>
+<p>And the best part is that the <code>'gc</code> lifetime prevents the pointer from moving out of its scope.
+The example below is already rejected at compile time:</p>
+<pre class="giallo" style="color: #ABB2BF; background-color: #282C34;" ><code data-lang="rust"><span class="giallo-l"><span style="color: #C678DD;">let</span><span style="color: #E06C75;"> leaked</span><span style="color: #56B6C2;"> =</span><span style="color: #E06C75;"> heap</span><span>.</span><span style="color: #61AFEF;">mutate</span><span>(</span><span style="color: #56B6C2;">|</span><span style="color: #E06C75;">cx</span><span style="color: #56B6C2;">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">    // Returns the raw pointer itself: its `&#39;gc` is the closure&#39;s, so this</span></span>
+<span class="giallo-l"><span style="color: #7F848E;font-style: italic;">    // doesn&#39;t compile.</span></span>
+<span class="giallo-l"><span style="color: #E06C75;">    cx</span><span>.</span><span style="color: #61AFEF;">alloc</span><span>(</span><span style="color: #E5C07B;">NodeInit</span><span> {</span><span style="color: #E06C75;"> parent</span><span>:</span><span style="color: #E5C07B;"> None</span><span>,</span><span style="color: #E06C75;"> id</span><span>:</span><span style="color: #E5C07B;"> Cell</span><span>::</span><span style="color: #61AFEF;">new</span><span>(</span><span style="color: #D19A66;">1</span><span>) })</span></span>
+<span class="giallo-l"><span>});</span></span></code></pre><h2 id="generational-with-a-non-moving-old-generation">Generational, with a Non-Moving Old Generation</h2>
+<p>Elise has a new generation and an old generation.
+New objects go to a nursery collected by a parallel scavenger.
+An object that survives its first scavenge stays in the nursery; one that survives a second is promoted to the old generation.
+The old generation uses mark-sweep and is never compacted.</p>
+<p>Regarding fragmentation: on DOM workloads, picking pages to evacuate the way V8 does frees almost no pages, because allocation after a sweep refills the free slots of the fullest pages first.
+On these workloads, fragmentation isn't a problem, so I didn't build moving compaction.</p>
+<p>Allocation sites can also be pretenured: once a site has allocated at least 100 objects in the nursery and 80% or more of them survived their first scavenge, later allocations from that site go straight to the old generation.
+The decision is withdrawn if a full GC finds fewer than 10% of the site's old objects still alive.</p>
+<h2 id="concurrent-marking-and-sweeping">Concurrent Marking and Sweeping</h2>
+<p>Elise’s old generation is mark-sweep.
+Both phases run on worker threads alongside the mutator, which pauses only briefly to start and finish a cycle.
+A cycle starts at a safepoint once the old generation reaches half its limit: a scavenge empties the nursery, the objects the roots point to are marked, and the workers take over the rest.
+It ends at the first safepoint after they finish.</p>
+<p>Because the mutator keeps changing the graph, a worker could miss a live object, for instance when an edge moves from an unscanned object to a scanned one.
+Elise prevents this with a snapshot-at-the-beginning (SATB) barrier: before an edge is overwritten, its old target is marked.
+Objects allocated during marking are alive too, since each free range is marked as a whole when it's taken, so allocation does no extra work.
+V8 and cppgc mark the new value instead, which leaves less floating garbage but means rescanning the roots and the stack at the end.
+In Elise, the stack holds no pointers at a safepoint, so SATB keeps the final pause short, at the cost of collecting objects that die during marking one cycle late.</p>
+<p>Sweeping reads only the mark bitmaps: a single worker works out each page's free ranges without touching the objects, and the mutator applies the results at later safepoints.
+One worker is enough, since sweeping a page takes less time than waking a thread.
+If allocation can't find a swept page of the right size, the mutator sweeps one itself.</p>
+<h2 id="soundness">Soundness</h2>
+<p>All APIs of Elise are safe, but we still need to use <code>unsafe</code> internally.
+To prove Elise's correctness, several tools and features are made.
+Elise has a heap verifier(<code>HeapOptions::verify</code>) which switched on in tests and fuzzing, walks the heap again from the roots after every collection with code that shares nothing with the marker or the scavenger, and checks the mark bits, the pages’ accounting and the remembered sets.
+The protocol for marking together with a JS engine was model-checked exhaustively in <a rel="external" href="https://github.com/wusyong/elise/tree/main/tla">TLA+</a>.
+The search over a page’s bitmap is proved correct in <a rel="external" href="https://github.com/wusyong/elise/blob/main/crates/elise/src/bits.rs">Verus</a>.
+On top of these, the collector is fuzzed, its parallel code runs under loom and shuttle, and its tests run under Miri.</p>
+<h2 id="performance">Performance</h2>
+<p>The full benchmark results are in the repository's <a rel="external" href="https://github.com/wusyong/elise/blob/main/docs/benchmark.md">benchmark report</a>, but they're written in Traditional Chinese.
+Here's a shorter summary in English.</p>
+<h3 id="against-cppgc">Against cppgc</h3>
+<p>Time spent in GC when replaying the allocations of real pages (main thread, ms):</p>
+<table><thead><tr><th>Page</th><th style="text-align: right">cppgc (standalone)</th><th style="text-align: right">Elise</th><th style="text-align: right">Ratio</th></tr></thead><tbody>
+<tr><td><code>create-element</code></td><td style="text-align: right">1001</td><td style="text-align: right">7.2</td><td style="text-align: right">0.007</td></tr>
+<tr><td><code>gc-forest</code></td><td style="text-align: right">1053</td><td style="text-align: right">7.9</td><td style="text-align: right">0.007</td></tr>
+<tr><td><code>innerHTML-setter</code></td><td style="text-align: right">1274</td><td style="text-align: right">100</td><td style="text-align: right">0.08</td></tr>
+<tr><td><code>gc-tree</code> (everything survives)</td><td style="text-align: right">1908</td><td style="text-align: right">45</td><td style="text-align: right">0.02</td></tr>
+</tbody></table>
+<p>cppgc has no young generation, so the gap is widest where most objects die young.</p>
+<h3 id="against-v8-s-own-gc">Against V8's Own GC</h3>
+<p>The same object graphs (main thread, ms):</p>
+<table><thead><tr><th>Pattern</th><th style="text-align: right">V8</th><th style="text-align: right">Elise</th><th style="text-align: right">Ratio</th></tr></thead><tbody>
+<tr><td>Chain, 90% survives</td><td style="text-align: right">14.7</td><td style="text-align: right">6.9</td><td style="text-align: right">0.47</td></tr>
+<tr><td>Graph, 90% survives</td><td style="text-align: right">54.9</td><td style="text-align: right">10.2</td><td style="text-align: right">0.19</td></tr>
+<tr><td>Chain, 5% survives</td><td style="text-align: right">1.40</td><td style="text-align: right">0.94</td><td style="text-align: right">0.67</td></tr>
+<tr><td>Graph, 5% survives</td><td style="text-align: right">2.91</td><td style="text-align: right">2.28</td><td style="text-align: right">0.79</td></tr>
+</tbody></table>
+<h3 id="longest-single-pause">Longest Single Pause</h3>
+<table><thead><tr><th>Workload</th><th style="text-align: right">cppgc</th><th style="text-align: right">V8</th><th style="text-align: right">Elise</th></tr></thead><tbody>
+<tr><td>Build 100,000 nodes</td><td style="text-align: right">6.1</td><td style="text-align: right">n/a</td><td style="text-align: right">0.47</td></tr>
+<tr><td>Graph, 90% survives</td><td style="text-align: right">6.6</td><td style="text-align: right">23.8</td><td style="text-align: right">3.0</td></tr>
+<tr><td>Replay of <code>gc-tree</code></td><td style="text-align: right">59.6</td><td style="text-align: right">n/a</td><td style="text-align: right">3.3</td></tr>
+<tr><td>Replay of <code>innerHTML-setter</code></td><td style="text-align: right">48.3</td><td style="text-align: right">n/a</td><td style="text-align: right">6.1</td></tr>
+</tbody></table>
+<p>All times are in milliseconds.
+There's no ratio here, because what matters is whether a pause fits in a frame (16.7 ms).</p>
+<p>Overall, Elise outperforms cppgc in many ways, and it can work with both V8 and Wasmtime.
+That said, there are still some compromises to be made.
+The young generation is still disabled when working with V8, since its JS objects aren't movable.
+Joining V8's unified heap also adds some overhead.
+But these issues are all on the JS side; working with Wasmtime is a much simpler story.
+And I believe there's still plenty of room for improvement.</p>
+<p>At the time of writing, Elise is at version <code>0.3</code>.
+I plan to release <code>1.0</code> by the end of the year.
+Stay tuned, and see you soon!</p>
+
+          </div>
+        </article>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+
+  
+  <section class="modal" id="search-modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Search</p>
+      </header>
+      <section class="modal-card-body">
+        <div class="field mb-2">
+          <div class="control">
+            <input class="input" id="search" placeholder="Search this website." type="search" />
+          </div>
+        </div>
+        <div class="search-results">
+          <div class="search-results__items"></div>
+        </div>
+      </section>
+    </div>
+    <button aria-label="close" class="modal-close is-large"></button>
+  </section>
+  
+
+
+  
+
+<section class="section">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <nav class="level">
+              
+          <div class="level-item has-text-centered">
+            <a class="button is-black is-outlined" href="https://wusyong.github.io/posts/internet-ring-of-fire/">
+              <span class="icon mr-2">
+                <i class="fas fa-arrow-circle-left"></i>
+              </span>
+              The Internet Now Lives on the Ring of Fire
+            </a>
+          </div>
+           
+          <div class="level-item has-text-centered">
+            <a class="button is-black is-outlined" href="https://wusyong.github.io/posts/machopo/">
+              Machopo: A WebAssembly Browser from the Future<span class="icon ml-2">
+                <i class="fas fa-arrow-circle-right"></i>
+              </span>
+            </a>
+          </div>
+          
+        </nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+  
+
+
+
+  
+  <footer class="footer py-4">
+    <div class="content has-text-centered">
+      <p>
+        Built with
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-code"></i>
+          </span>
+          <span>code</span>
+        </span>
+        and
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-heart"></i>
+          </span>
+          <span>love</span>
+        </span>
+      </p>
+      <p>
+        Powered by
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-power-off"></i>
+          </span>
+          <span>zola</span>
+        </span>
+      </p>
+    </div>
+  </footer>
+  
+
+  
+  
+  
+  
+  <script src="https://wusyong.github.io/search_index.en.js"></script><script src="https://wusyong.github.io/js/site.js"></script>
+  <script type="module" src="https://wusyong.github.io/js/search.js"></script>
+
+  
+
+
+
+
+
+  
+  
+</body>
+
+</html>

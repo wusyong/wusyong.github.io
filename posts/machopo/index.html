@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <meta content="#ffffff" name="theme-color" />
+  <meta content="#da532c" name="msapplication-TileColor" />
+
+  
+  
+  
+  
+  
+  <meta name="description" content="The web browser is one of the most crucial pieces of software we rely on in this century. No matter which platform or device we use, it remains the daily driver…" />
+  <meta property="og:site_name" content="Wu Yuwei" />
+  <meta property="og:title" content="Machopo: A WebAssembly Browser from the Future" />
+  <meta property="og:description" content="The web browser is one of the most crucial pieces of software we rely on in this century. No matter which platform or device we use, it remains the daily driver…" />
+  <meta property="og:type" content="article" />
+  
+  <meta property="og:url" content="https://wusyong.github.io/posts/machopo/" />
+  <link rel="canonical" href="https://wusyong.github.io/posts/machopo/" />
+  
+  <meta name="twitter:card" content="summary" />
+  
+  <link rel="alternate" type="application/atom+xml" title="Wu Yuwei" href="https://wusyong.github.io/atom.xml" />
+  
+
+  
+  
+  
+  
+  
+
+  
+
+  
+
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css" integrity="sha256-AbA177XfpSnFEvgpYu1jMygiLabzPCJCRIBtR5jGc0k=" crossorigin="anonymous">
+  <link href="https://wusyong.github.io/deep-thought.css" rel="stylesheet" />
+  <link href="https://wusyong.github.io/giallo.css" rel="stylesheet" />
+  
+  
+
+  <title>
+    
+Wu Yuwei | Machopo: A WebAssembly Browser from the Future
+
+  </title>
+
+  
+  
+  
+
+  
+</head>
+
+<body class="has-background-white">
+  <nav aria-label="section navigation" class="navbar is-light" role="navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item is-size-5 has-text-weight-bold" href="https://wusyong.github.io">Wu Yuwei</a>
+        <a aria-expanded="false" aria-label="menu" class="navbar-burger burger" data-target="navMenu" role="button">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="navbar-menu" id="navMenu">
+        <div class="navbar-end has-text-centered">
+          
+          
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/">
+            Home
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/posts">
+            Posts
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/tags">
+            Tags
+          </a>
+          
+          <a class="navbar-item has-text-weight-semibold" href="https://wusyong.github.io/categories">
+            Categories
+          </a>
+          
+          
+          
+          <a class="navbar-item" id="nav-search" title="Search" data-target="#search-modal">
+            <span class="icon">
+              <i class="fas fa-search"></i>
+            </span>
+          </a>
+          <a class="navbar-item" id="dark-mode" title="Switch to dark theme">
+            <span class="icon">
+              <i class="fas fa-adjust"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  
+
+  
+<section class="section">
+  <div class="container">
+    <div class="columns">
+      <div class="column is-8 is-offset-2">
+        <article class="box">
+          <h1 class="title">
+            Machopo: A WebAssembly Browser from the Future
+          </h1>
+          <p class="subtitle"></p>
+          <div class="columns is-multiline is-gapless">
+            <div class="column is-8">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="fas fa-user"></i>
+  </span>
+  <span>Wu Yuwei published on</span>
+  <span class="icon">
+    <i class="far fa-calendar-alt"></i>
+  </span>
+  <span><time datetime="2026-12-12T12:00:00+08:00">December 12, 2026</time></span>
+</span>
+
+            </div>
+            <div class="column is-4 has-text-right-desktop">
+              
+<span class="icon-text has-text-grey">
+  <span class="icon">
+    <i class="far fa-clock"></i>
+  </span>
+  
+  
+  <span>4 min,</span>
+  
+  <span class="icon">
+    <i class="fas fa-pencil-alt"></i>
+  </span>
+  <span>861 words</span>
+</span>
+
+            </div>
+            <div class="column">
+              
+              
+<p>
+  Categories:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/categories/research/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-cube"></i>
+      </span>
+      <span>Research</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+            <div class="column has-text-right-desktop">
+              
+              
+<p>
+  Tags:
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/tags/browser/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>Browser</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/tags/webassembly/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>Webassembly</span>
+    </span>
+  </a>
+  
+  <a class="has-text-info-dark has-text-weight-semibold" href="https://wusyong.github.io/tags/web/">
+    <span class="icon-text">
+      <span class="icon">
+        <i class="fas fa-tag"></i>
+      </span>
+      <span>Web</span>
+    </span>
+  </a>
+  
+</p>
+
+              
+            </div>
+          </div>
+          <div class="content mt-2">
+            <p>The web browser is one of the most crucial pieces of software we rely on in this century. No matter which platform or device we use,
+it remains the daily driver for most people, including me. Yet the choices we have today are still limited.
+Many of them are wrappers around Chromium. It's as if, when choosing an operating system, every distribution were
+built on top of Windows instead of Linux. Even the technical stacks that browsers depend on are restricted. For a very
+long time, nearly every feature was implemented in memory-unsafe languages, and only recently have people started
+exploring safer alternatives. The scripting frontend is even tightly coupled to a single language. Although the web
+standards don't mandate any particular language, we all know JavaScript is the de facto choice. As other domains gain
+more options and flexibility, I feel like web browsers deserve the same possibilities. Over the past few years, I've
+been gathering and researching different pieces, and I believe we don't need to build everything from the ground up.
+There are already many solid building blocks and mature communities to start with. Here's the browser I've been
+dreaming of: introducing <strong><a rel="external" href="https://github.com/machopo/machopo">Machopo</a>, a WebAssembly browser from the future</strong>.</p>
+<p>Of course, WebAssembly has been supported in browsers for a while, and many heavy tasks have already been offloaded to
+it. However, it has <a rel="external" href="https://hacks.mozilla.org/2026/02/making-webassembly-a-first-class-language-on-the-web/">never been a first-class citizen on the web</a>.
+It still relies on JavaScript to reach most Web APIs, and many calls require some kind of glue code just to pass data
+back and forth. Now imagine a web where every language and framework can use the platform directly. This is what
+Machopo aims to be, and it's the idea behind the design of its DOM module. The DOM in Machopo is split into several modules.
+The core module implements the fundamental features and provides interfaces derived from WebIDL definitions. Guest modules
+can then use these interfaces to reflect to their scripting worlds. This means normal web pages powered by JavaScript
+still work as usual, while a new frontier emerges where everybody can pick tools they like and use the web
+platform directly. Here's a typical TodoMVC example, loaded as a WebAssembly script without any JavaScript:</p>
+<p><img src="/images/machopo-wasm-todomvc.gif" alt="" /></p>
+<p>Unfortunately, the vision I just described can't be fully achieved yet. Some building blocks are still missing, which
+is why the WebAssembly engine Machopo uses is a heavily modified <a rel="external" href="https://wasmtime.dev/">Wasmtime</a>. The demo code is
+under <a rel="external" href="https://github.com/machopo/machopo/blob/dc2d63350a487ab3a75efe58da15bf6f139145af/crates/dom_wasm/tests/guests/todomvc.c">dom_wasm module's tests</a>.
+In order to let DOM connect to the WebAssembly world, everyone needs to agree on some level of interface definitions.
+In the ecosystem we have today, every language and framework defines its own way to communicate. It would be pointless
+for Machopo to define another one if no community could be convinced to use it. To solve this, the WebAssembly
+community has proposed the <a rel="external" href="https://component-model.bytecodealliance.org/">Component Model</a>. Ideally, once a library's
+interfaces are defined in WIT, anyone can generate bindings for their own language and build components that work together.
+However, this still isn't enough for the browser world. For now, the Component Model only supports a limited set of
+primitive types, and while resources can be passed around as handles, object references cannot cross the boundary.
+Because of this, sharing the context of garbage collection is still difficult, even though WasmGC already exists.
+The good news is that there are ongoing efforts to bring <a rel="external" href="https://github.com/WebAssembly/component-model/issues/525">WasmGC support in Canonical ABI</a>.</p>
+<p>For now, I forked Wasmtime as a playground and experimented with some of the features Machopo needs. The TodoMVC example
+above is the MVP that proves this can work. The rest depends on how the WebAssembly ecosystem progresses, which is why
+Machopo is a WebAssembly browser from the future. But that doesn't mean it can't be a functioning browser today! We
+are not going to just sit and wait. Since Machopo's DOM is modular, we can implement Web APIs one by one in the
+meantime, binding them to a JavaScript engine to prove their correctness, while paving the way for WebAssembly in the near
+future. I believe there will be plenty of interesting progress to share along the way. In fact, I've already made <a rel="external" href="https://github.com/wusyong/elise">Elise</a>,
+a standalone concurrent GC for Machopo, so its DOM fits better with Wasmtime. And while we still use V8 as the
+JavaScript engine, we combine it with Elise into a unified heap on the JS side for <a rel="external" href="https://wusyong.github.io/posts/elise/">better performance</a>.
+If you'd like to follow Machopo's progress, take a look at the <a rel="external" href="https://machopo.org/wpt/">WPT coverage</a> and <a rel="external" href="https://machopo.org/benchmarks/">performance benchmarks</a>.</p>
+<p>Finally, I'd like to explain the name of the project. Machopo (<a rel="external" href="https://en.wikipedia.org/wiki/Mazu">Má-chó͘-pô</a>)
+is the sea goddess of my culture. As we keep surfing the web, I hope Machopo can guide us toward the new frontier.
+More stories will come. Stay tuned and may All-Mother protect.</p>
+
+          </div>
+        </article>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+
+  
+  <section class="modal" id="search-modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Search</p>
+      </header>
+      <section class="modal-card-body">
+        <div class="field mb-2">
+          <div class="control">
+            <input class="input" id="search" placeholder="Search this website." type="search" />
+          </div>
+        </div>
+        <div class="search-results">
+          <div class="search-results__items"></div>
+        </div>
+      </section>
+    </div>
+    <button aria-label="close" class="modal-close is-large"></button>
+  </section>
+  
+
+
+  
+
+<section class="section">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <nav class="level">
+              
+          <div class="level-item has-text-centered">
+            <a class="button is-black is-outlined" href="https://wusyong.github.io/posts/elise/">
+              <span class="icon mr-2">
+                <i class="fas fa-arrow-circle-left"></i>
+              </span>
+              Elise: A Concurrent Garbage Collector for the DOM
+            </a>
+          </div>
+           
+        </nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+  
+
+
+
+  
+  <footer class="footer py-4">
+    <div class="content has-text-centered">
+      <p>
+        Built with
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-code"></i>
+          </span>
+          <span>code</span>
+        </span>
+        and
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-heart"></i>
+          </span>
+          <span>love</span>
+        </span>
+      </p>
+      <p>
+        Powered by
+        <span class="icon-text">
+          <span class="icon">
+            <i class="fas fa-power-off"></i>
+          </span>
+          <span>zola</span>
+        </span>
+      </p>
+    </div>
+  </footer>
+  
+
+  
+  
+  
+  
+  <script src="https://wusyong.github.io/search_index.en.js"></script><script src="https://wusyong.github.io/js/site.js"></script>
+  <script type="module" src="https://wusyong.github.io/js/search.js"></script>
+
+  
+
+
+
+
+
+  
+  
+</body>
+
+</html>
